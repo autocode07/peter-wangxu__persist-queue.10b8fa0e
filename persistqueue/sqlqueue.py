@@ -74,7 +74,8 @@ class SQLiteQueue(sqlbase.SQLiteBase):
         return item
 
     def task_done(self):
-        self._task_done()
+        """TODO: Implement this function"""
+        pass
 
     @property
     def size(self):
