@@ -54,25 +54,6 @@ class SQLiteQueue(sqlbase.SQLiteBase):
                 return row[1]  # pickled data
             return None
 
-    def get(self, block=False):
-        unpickled = self._pop()
-        item = None
-        if unpickled:
-            item = pickle.loads(unpickled)
-        else:
-            if block:
-                end = _time.time() + 10.0
-                while not unpickled:
-                    remaining = end - _time.time()
-                    if remaining <= 0.0:
-                        raise Empty
-                    # wait for no more than 10 seconds
-                    self.put_event.wait(remaining)
-                    unpickled = self._pop()
-                item = pickle.loads(unpickled)
-
-        return item
-
     def task_done(self):
         self._task_done()
 
