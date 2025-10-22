@@ -9,18 +9,21 @@ log = logging.getLogger(__name__)
 
 
 def with_conditional_transaction(func):
-    def _execute(obj, *args, **kwargs):
-        with obj.tran_lock:
-            if obj.auto_commit:
-                with obj._putter as tran:
-                    stat, param = func(obj, *args, **kwargs)
-                    tran.execute(stat, param)
-            else:
-                stat, param = func(obj, *args, **kwargs)
-                obj._putter.execute(stat, param)
-                # commit_ignore_error(obj._putter)
-
-    return _execute
+    """TODO: Implement this function"""
+    def wrapper(self, *args, **kwargs):
+        sql, params = func(self, *args, **kwargs)
+        
+        if self.multithreading:
+            with self.tran_lock:
+                self._putter.execute(sql, params)
+                if self.auto_commit:
+                    commit_ignore_error(self._putter)
+        else:
+            self._putter.execute(sql, params)
+            if self.auto_commit:
+                commit_ignore_error(self._putter)
+    
+    return wrapper
 
 
 def commit_ignore_error(conn):
