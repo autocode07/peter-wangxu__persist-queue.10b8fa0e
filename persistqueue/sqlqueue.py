@@ -42,17 +42,7 @@ class SQLiteQueue(sqlbase.SQLiteBase):
         self.action_lock = threading.Lock()
 
     def _pop(self):
-        with self.action_lock:
-            row = self._select()
-            # Perhaps a sqilite bug, sometimes (None, None) is returned
-            # by select, below can avoid these invalid records.
-            if row and row[0] is not None:
-                self._delete(row[0])
-                if not self.auto_commit:
-                    # Need to commit if not automatic done by _delete
-                    sqlbase.commit_ignore_error(self._putter)
-                return row[1]  # pickled data
-            return None
+        pass
 
     def get(self, block=False):
         unpickled = self._pop()
