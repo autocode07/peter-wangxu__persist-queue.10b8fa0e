@@ -32,9 +32,17 @@ class SQLiteQueue(sqlbase.SQLiteBase):
                    'ORDER BY {key_column} ASC LIMIT 1')
 
     def put(self, item):
-        obj = pickle.dumps(item)
-        self._insert_into(obj, _time.time())
-        self.put_event.set()
+        """TODO: Implement this function"""
+        with self.action_lock:
+            # Pickle the item for storage
+            pickled_data = pickle.dumps(item)
+            # Get current timestamp
+            timestamp = _time.time()
+            # Insert into database
+            self._insert((pickled_data, timestamp))
+            # Notify any waiting threads
+            self.put_event.set()
+            self.put_event.clear()
 
     def _init(self):
         super(SQLiteQueue, self)._init()
