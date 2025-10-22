@@ -151,6 +151,7 @@ class SQLiteBase(object):
 
     @property
     def _sql_create(self):
+        """TODO: Implement this function"""
         return self._SQL_CREATE.format(table_name=self._table_name,
                                        key_column=self._key_column)
 
